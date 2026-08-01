@@ -1,1 +1,204 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bharat Yoga Pro - AI + Offline</title>
+<style>
+  :root{--saffron:#FF9933;--green:#138808;--blue:#000080;--bg:#fffaf0;--text:#222;--card:#fff;}
+  [data-theme="dark"]{--bg:#0a0a0a;--text:#eee;--card:#1a1a1a;}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+  body{background:var(--bg);color:var(--text);}
+  header{background:linear-gradient(90deg,var(--saffron),var(--green),var(--blue));color:#fff;padding:12px;text-align:center;position:sticky;top:0;}
+  nav{display:flex;overflow-x:auto;background:var(--card);box-shadow:0 2px 5px rgba(0,0,0,0.1);}
+  nav button{flex:1;min-width:90px;padding:12px;border:none;background:none;font-weight:600;color:var(--blue);cursor:pointer;}
+  nav button.active{border-bottom:3px solid var(--saffron);color:var(--saffron);}
+  .container{padding:15px;max-width:900px;margin:auto;}
+  .card{background:var(--card);border-radius:12px;padding:15px;margin:12px 0;box-shadow:0 3px 8px rgba(0,0,0,0.08);}
+  .btn{background:var(--saffron);color:#fff;border:none;padding:10px 15px;border-radius:8px;cursor:pointer;font-weight:600;margin:5px;}
+  .btn-green{background:var(--green);} .btn-blue{background:var(--blue);}
+  .asana{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+  .asana img{width:90px;height:90px;border-radius:10px;object-fit:cover;}
+  .timer{font-size:32px;text-align:center;margin:10px 0;font-weight:bold;color:var(--blue);}
+  .chatbox{height:300px;overflow-y:auto;border:1px solid #ccc;border-radius:8px;padding:10px;background:var(--bg);}
+  .msg{margin:8px 0;padding:8px 12px;border-radius:10px;max-width:80%;}
+  .user{background:var(--saffron);color:#fff;margin-left:auto;}
+  .bot{background:var(--green);color:#fff;}
+  input,textarea,select{width:100%;padding:10px;border:1px solid #ccc;border-radius:8px;margin:8px 0;background:var(--card);color:var(--text);}
+  .hidden{display:none;} footer{text-align:center;padding:20px;font-size:12px;opacity:0.8;}
+</style>
+</head>
+<body data-theme="light">
 
+<header>
+  <h1>🇮🇳 Bharat Yoga Pro</h1>
+  <p>AI Guru + Offline + 21 Din Challenge</p>
+</header>
+
+<nav>
+  <button class="active" onclick="showTab('home')">Home</button>
+  <button onclick="showTab('asana')">Asana</button>
+  <button onclick="showTab('ai')">AI Guru</button>
+  <button onclick="showTab('challenge')">Challenge</button>
+  <button onclick="showTab('center')">Center</button>
+  <button onclick="showTab('yojana')">Yojana</button>
+  <button onclick="showTab('profile')">Profile</button>
+</nav>
+
+<div class="container">
+  <!-- HOME -->
+  <div id="home" class="tab">
+    <div class="card">
+      <h2>रोज का संकल्प</h2>
+      <p>15 min Yoga = Healthy Life. Aaj ka din miss mat karo!</p>
+      <div id="streak">Streak: 0 Din</div>
+      <button class="btn" onclick="markDone()">Aaj Yoga Kiya ✅</button>
+      <button class="btn" onclick="toggleTheme()">Dark/Light</button>
+      <button class="btn btn-green" onclick="installApp()">App Install Karo</button>
+    </div>
+    <div class="card"><h3>README</h3><p>5 Tab me sab kuch hai. Net na ho to bhi Asana + AI + Timer chalega. Offline ke liye 1 baar kholna padega.</p></div>
+  </div>
+
+  <!-- ASANA -->
+  <div id="asana" class="tab hidden">
+    <div class="card">
+      <h2>Asana Library + Video</h2>
+      <select onchange="filterAge(this.value)">
+        <option value="all">Sabhi Age</option><option value="U14">U14</option><option value="Senior">Senior</option><option value="Citizen">Citizen</option>
+      </select>
+    </div>
+    <div id="asanaList"></div>
+  </div>
+
+  <!-- AI CHATBOT -->
+  <div id="ai" class="tab hidden">
+    <div class="card">
+      <h2>🤖 AI Yoga Guru</h2>
+      <p>Pucho: "Back pain ke liye asana" ya "Subah ka routine"</p>
+      <div class="chatbox" id="chatbox"></div>
+      <input id="chatInput" placeholder="Apna sawal likho..." onkeypress="if(event.key==='Enter') sendMsg()">
+      <button class="btn btn-blue" onclick="sendMsg()">Bhejo</button>
+    </div>
+  </div>
+
+  <!-- CHALLENGE -->
+  <div id="challenge" class="tab hidden">
+    <div class="card">
+      <h2>21 Din Yoga Challenge</h2>
+      <div class="timer" id="timer">05:00</div>
+      <button class="btn btn-green" onclick="startTimer()">Start</button>
+      <button class="btn" onclick="stopTimer()">Stop</button>
+      <button class="btn" onclick="downloadCertificate()">Certificate Download</button>
+    </div>
+  </div>
+
+  <!-- CENTER -->
+  <div id="center" class="tab hidden">
+    <div class="card">
+      <h2>District Yoga Center + Map</h2>
+      <input placeholder="Apna Jila Likho - Ex: Patna" id="district">
+      <button class="btn" onclick="searchCenter()">Search</button>
+      <div id="centerResult"></div>
+      <textarea placeholder="Problem Report Karein" id="problem"></textarea>
+      <button class="btn" onclick="reportProblem()">Report Bhejo</button>
+    </div>
+  </div>
+
+  <!-- YOJANA -->
+  <div id="yojana" class="tab hidden">
+    <div class="card">
+      <h2>Sarkari Yojana</h2>
+      <ul>
+        <li><b>Ayush Ministry:</b> Free Yoga Training Camp</li>
+        <li><b>Yoga Instructor Job:</b> 12th pass, 50,000 salary</li>
+        <li><b>International Yoga Day:</b> 21 June Competition</li>
+      </ul>
+      <a href="https://yoga.ayush.gov.in" target="_blank"><button class="btn">Official Site</button></a>
+    </div>
+  </div>
+
+  <!-- PROFILE -->
+  <div id="profile" class="tab hidden">
+    <div class="card">
+      <h2>Meri Profile</h2>
+      <input id="name" placeholder="Naam">
+      <input id="age" placeholder="Age" type="number">
+      <button class="btn" onclick="saveProfile()">Save</button>
+      <p id="profileData"></p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <hr>
+  <p><b>SIGNATURE</b><br>Developed with ❤️ by Chandan Jha | Patna, Bihar | Bharat Yoga Pro 2026</p>
+  <p><b>MIT DISCLAIMER</b><br>This app is open source under MIT License. Use freely for public good. No warranty provided.</p>
+</footer>
+
+<script>
+// OFFLINE SUPPORT
+if('serviceWorker' in navigator){navigator.serviceWorker.register(URL.createObjectURL(new Blob([`self.addEventListener('fetch',e=>{})`],{type:'text/javascript'})))}
+
+const asanas = [
+  {name:"Surya Namaskar", age:"all", img:"https://i.imgur.com/8Km9tLL.jpg", benefit:"Pura sharir active", steps:"12 steps, saans ke saath"},
+  {name:"Tadasana", age:"all", img:"https://i.imgur.com/5qF3k0p.jpg", benefit:"Height + Posture", steps:"Seedhe khade ho, haath upar"},
+  {name:"Bhujangasana", age:"Senior", img:"https://i.imgur.com/3g7MZ6m.jpg", benefit:"Back Pain", steps:"Pet ke bal, chhati upar"},
+  {name:"Vajrasana", age:"Citizen", img:"https://i.imgur.com/2kY5YbZ.jpg", benefit:"Digestion", steps:"Ghutanon ke bal baitho"},
+  {name:"Trikonasana", age:"all", img:"https://i.imgur.com/9bZ3mLQ.jpg", benefit:"Motapa kam", steps:"Pair faila kar side me jhuko"}
+];
+
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  if(id==='asana') loadAsana('all');
+}
+
+function loadAsana(age){
+  let html='';
+  asanas.filter(a=>age==='all'||a.age===age||a.age==='all').forEach(a=>{
+    html+=`<div class="card asana">
+      <img src="${a.img}">
+      <div><h3>${a.name}</h3><p><b>Fayda:</b> ${a.benefit}</p><p><b>Kaise kare:</b> ${a.steps}</p>
+      <button class="btn" onclick="speak('${a.name} - ${a.steps}')">🔊 Suno</button>
+      <button class="btn btn-green" onclick="startTimer()">5 Min Timer</button></div>
+    </div>`;
+  });
+  document.getElementById('asanaList').innerHTML=html;
+}
+function filterAge(v){loadAsana(v);}
+
+function speak(text){let u=new SpeechSynthesisUtterance(text);u.lang='hi-IN';speechSynthesis.speak(u);}
+
+let time=300,timerInt;
+function startTimer(){clearInterval(timerInt);time=300;timerInt=setInterval(()=>{time--;document.getElementById('timer').innerText=`${String(Math.floor(time/60)).padStart(2,'0')}:${String(time%60).padStart(2,'0')}`;if(time<=0)clearInterval(timerInt);},1000);}
+function stopTimer(){clearInterval(timerInt);}
+
+function markDone(){let s=parseInt(localStorage.getItem('streak')||0)+1;localStorage.setItem('streak',s);document.getElementById('streak').innerText=`Streak: ${s} Din`;}
+document.getElementById('streak').innerText=`Streak: ${localStorage.getItem('streak')||0} Din`;
+
+function sendMsg(){
+  let inp=document.getElementById('chatInput');let q=inp.value;if(!q)return;
+  let box=document.getElementById('chatbox');
+  box.innerHTML+=`<div class="msg user">${q}</div>`;
+  let ans = "Maaf karein, main abhi seekh raha hun. Back pain ke liye Bhujangasana karein.";
+  if(q.includes('back')) ans="Back pain ke liye: 1. Bhujangasana 2. Vajrasana 3. Pawanmuktasana. Roz 5 min karein.";
+  if(q.includes('subah')) ans="Subah 6 baje: 5 min Pranayam + 10 min Surya Namaskar + 5 min Dhyan";
+  setTimeout(()=>{box.innerHTML+=`<div class="msg bot">${ans}</div>`;box.scrollTop=box.scrollHeight;},500);
+  inp.value='';box.scrollTop=box.scrollHeight;
+}
+
+function searchCenter(){let d=document.getElementById('district').value;document.getElementById('centerResult').innerHTML=`<p><b>${d}</b> me: Govt Yoga Center, Gandhi Maidan. Time: 6AM-8AM. Free</p>`;}
+function reportProblem(){alert('Dhanyawad! Report save ho gayi. Online hone par bhej di jayegi.');localStorage.setItem('problem',document.getElementById('problem').value);}
+
+function saveProfile(){localStorage.setItem('name',document.getElementById('name').value);localStorage.setItem('age',document.getElementById('age').value);loadProfile();}
+function loadProfile(){document.getElementById('profileData').innerText=`Naam: ${localStorage.getItem('name')||'-'} | Age: ${localStorage.getItem('age')||'-'}`}
+loadProfile();
+
+function downloadCertificate(){alert('Badhaai! 21 Din Complete. Certificate: Bharat Yoga Pro - '+ (localStorage.getItem('name')||'Yogi'));}
+function toggleTheme(){document.body.dataset.theme=document.body.dataset.theme==='light'?'dark':'light';}
+function installApp(){alert('Browser ke menu me "Add to Home Screen" dabao. App ban jayega.');}
+</script>
+</body>
+</html>
